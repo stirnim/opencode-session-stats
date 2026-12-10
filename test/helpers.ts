@@ -39,6 +39,7 @@ export function streamedStep(opts: {
   input: number
   output: number
   cacheRead?: number
+  reasoning?: number
   kind?: "text" | "reasoning"
 }): RawEvent[] {
   const { session: sessionID, msg: assistantMessageID } = opts
@@ -57,7 +58,7 @@ export function streamedStep(opts: {
       assistantMessageID,
       finish: "stop",
       cost: 0,
-      tokens: tokens(opts.input, opts.output, opts.cacheRead ?? 0),
+      tokens: tokens(opts.input, opts.output, opts.cacheRead ?? 0, opts.reasoning ?? 0),
     }),
   ]
 }

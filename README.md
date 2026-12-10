@@ -181,9 +181,10 @@ including sub-agents, have finished. Text deltas are batched by OpenCode (about 
   Reasoning counts as decode.
 - **Prefill tokens** = `tokens.input`. OpenCode v2 reports `input` *without* cache reads;
   the full prompt is `input + cacheRead`.
-- **Decode rate** = Σ output tokens / Σ decode time. **Prefill rate** = Σ prefill
-  tokens / Σ TTFT. Both are weighted sums, not means of per-request rates. Output
-  includes reasoning.
+- **Decode rate** = Σ (output + reasoning tokens) / Σ decode time. **Prefill rate** =
+  Σ prefill tokens / Σ TTFT. Both are weighted sums, not means of per-request rates.
+  OpenCode reports reasoning tokens separately from `output`, but decode time covers
+  both, so both are counted.
 - **Avg TTFT** = Σ TTFT / number of requests. **Cache hit rate** = Σ cacheRead /
   Σ (input + cacheRead).
 - **Active time** = union of all busy intervals (request start → request end, tool
@@ -215,7 +216,7 @@ non-zero code is a normal result, not a failure.
   The events can't separate this, so the prefill rate looks lower than it is.
 - Some providers don't report reasoning tokens separately (e.g. mlx-serve through the
   OpenAI-compatible provider). The summary then sets `reasoningUnreported`; the
-  reasoning is part of the output count.
+  reasoning is part of the output count, so the decode rate is still right.
 - Whether `input` excludes cache reads for every provider is only verified for the
   OpenAI-compatible provider.
 - A resumed session's stats appear with its first new event after a TUI restart, not

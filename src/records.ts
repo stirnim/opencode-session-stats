@@ -4,7 +4,7 @@
 
 export interface Tokens {
   input: number // uncached prompt tokens (OpenCode v2 excludes cache reads)
-  output: number // includes reasoning when the provider doesn't split it out
+  output: number // excludes reasoning, unless the provider doesn't report it (then reasoning is 0)
   reasoning: number
   cacheRead: number
   cacheWrite: number

@@ -28,7 +28,7 @@ export interface GroupStats {
     /** Σ duration of unstreamed requests, which can't be split into prefill/decode. */
     unsplitMs: number
   }
-  /** Σ output / Σ decode time, tokens per second. */
+  /** Σ (output + reasoning) / Σ decode time, tokens per second. */
   decodeRate?: number
   /** Σ prefill tokens / Σ TTFT, tokens per second. Excludes retried requests. */
   prefillRate?: number
@@ -128,7 +128,8 @@ function groupStats(sessionIDs: ReadonlySet<string>, records: readonly StatsReco
     }
     if (decodeEligible(r)) {
       decodeSum += r.decodeMs!
-      decodeTokens += r.tokens.output
+      // OpenCode reports reasoning apart from output, and decode time covers both.
+      decodeTokens += r.tokens.output + r.tokens.reasoning
     }
   }
   for (const c of compactions) {

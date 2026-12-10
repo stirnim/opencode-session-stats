@@ -84,6 +84,19 @@ describe("weighted averages", () => {
   test("avg TTFT", () => expect(stats.total.avgTtftMs).toBe(5000))
 })
 
+describe("reasoning tokens", () => {
+  // OpenCode reports reasoning separately; output excludes it, decode time includes it.
+  test("decode rate counts reasoning: Σ (output + reasoning) / Σ decode", () => {
+    const events = [
+      created(MAIN, 0),
+      ...streamedStep({ session: MAIN, msg: "r1", start: 0, first: 1, end: 11, input: 100, output: 200, reasoning: 800, kind: "reasoning" }),
+    ]
+    const stats = computeStats(collect(events), MAIN, NOW)
+    expect(stats.total.decodeRate).toBe(100) // not 20
+    expect(stats.total.reasoningUnreported).toBe(false)
+  })
+})
+
 describe("requests excluded from rates", () => {
   const unstreamed = [
     ev("session.step.started", 7, { sessionID: MAIN, assistantMessageID: "u1", model: { id: "m", providerID: "p" }, started: at(0) }),
