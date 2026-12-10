@@ -116,11 +116,15 @@ function requestRows(g: GroupStats): RowData[] {
 }
 
 function tokenRows(g: GroupStats): RowData[] {
-  return [
+  const rows: RowData[] = [
     { label: "Input", value: count(g.tokens.input) },
     { label: "Output", value: count(g.tokens.output) },
-    { label: "Cache read", value: count(g.tokens.cacheRead) },
   ]
+  // Output excludes reasoning unless the provider doesn't report it separately.
+  if (g.reasoningUnreported) rows.push({ label: "Reasoning", value: "in output" })
+  else if (g.tokens.reasoning > 0) rows.push({ label: "Reasoning", value: count(g.tokens.reasoning) })
+  rows.push({ label: "Cache read", value: count(g.tokens.cacheRead) })
+  return rows
 }
 
 function subAgentRows(g: GroupStats): RowData[] {

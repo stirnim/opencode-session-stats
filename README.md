@@ -40,6 +40,7 @@ Tool calls                         6
 Tokens
 Input                          28.5k
 Output                          3.1k
+Reasoning                  in output
 Cache read                     41.0k
 
 Of which sub-agents

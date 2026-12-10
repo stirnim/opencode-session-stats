@@ -67,7 +67,18 @@ describe("views", () => {
     expect(out).not.toContain("failed")
     expect(out).toContain("Of which sub-agents")
     expect(out).toMatch(/Input \/ output\s+17\.1k \/ 400/)
-    for (const removed of ["Time split", "Avg TTFT", "Reasoning", "Context", "Compactions", "per request"]) expect(out).not.toContain(removed)
+    expect(out).toMatch(/Output\s+3\.1k\nReasoning\s+in output\nCache read/) // fixture provider doesn't report reasoning
+    for (const removed of ["Time split", "Avg TTFT", "Context", "Compactions", "per request"]) expect(out).not.toContain(removed)
+  })
+
+  test("sidebar shows reported reasoning tokens, and no row without reasoning", async () => {
+    const reported = structuredClone(stats)
+    reported.total.reasoningUnreported = false
+    reported.total.tokens.reasoning = 6987
+    expect(await frame(() => <Sidebar theme={theme} stats={() => reported} now={() => now} />, 36, 60)).toMatch(/Reasoning\s+7\.0k/)
+    const none = structuredClone(reported)
+    none.total.tokens.reasoning = 0
+    expect(await frame(() => <Sidebar theme={theme} stats={() => none} now={() => now} />, 36, 60)).not.toContain("Reasoning")
   })
 
   test("sidebar shows failures in brackets instead of separate rows", async () => {
